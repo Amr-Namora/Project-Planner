@@ -51,13 +51,39 @@ public class Task {
             return totalMinutes * 60 * 1000;
         }
 
+        public long toMinutes() {
+            // Approximate conversions
+            long totalMinutes = minutes;
+            totalMinutes += hours * 60;
+            totalMinutes += days * 24 * 60;
+            totalMinutes += months * 30 * 24 * 60;
+            return totalMinutes ;
+        }
+
+
         // Helper method to format as string
         public String toString() {
             StringBuilder sb = new StringBuilder();
-            if (months > 0) sb.append(months).append(" months ");
-            if (days > 0) sb.append(days).append(" days ");
-            if (hours > 0) sb.append(hours).append(" hours ");
-            if (minutes > 0) sb.append(minutes).append(" minutes ");
+            Boolean Continue=true;
+            if (months > 0 && Continue)
+            {
+                sb.append(months).append(" months ");
+                Continue=false;
+            }
+            if (days > 0 && Continue)
+            {
+                sb.append(days).append(" days ");
+                Continue=false;
+
+            }
+            if (hours > 0 && Continue)
+            {
+                sb.append(hours).append(" hours ");
+            }
+            if (minutes > 0 && Continue)
+            {
+                sb.append(minutes).append(" minutes ");
+            }
             return sb.toString().trim();
         }
     }
@@ -69,13 +95,15 @@ public class Task {
         this.expected_duration = expected_duration;
         this.status = "Waiting";
     }
-
     public Task() {
         this.id = 0;
         this.name = null;
-        this.expected_duration = new Duration();
-        this.real_duration = new Duration();
+        this.expected_start_date = null;
+        this.expected_duration = null;
+        this.status = null;
     }
+
+
 
     public Duration getExpected_duration() {
         return expected_duration;

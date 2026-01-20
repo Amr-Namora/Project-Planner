@@ -23,14 +23,13 @@ import org.json.JSONObject;
  * Created by user on 5/4/2023.
  */
 
-public class DBHelper extends SQLiteOpenHelper {
+public class DBHelperPlan extends SQLiteOpenHelper {
     // Database Name
-    static final String DATABASE = "Project Planner.db";
+    static final String DATABASE = "Project_Planner.db";
     // Database Version
     static final int DB_VERSION = 1;
     // Table Name
     static final String TABLE_PLAN = "Plan";
-    static final String TABLE_TASK = "Task";
 
     // Table Field Name
     static final String P_ID = "id";
@@ -43,7 +42,7 @@ public class DBHelper extends SQLiteOpenHelper {
 
     Context context ;
     // Override constructor
-    public DBHelper(Context context) {
+    public DBHelperPlan(Context context) {
         super(context, DATABASE, null, DB_VERSION);
         this.context = context;
         //   Toast.makeText(context, " here constructor dbhelper"   , Toast.LENGTH_LONG).show();
