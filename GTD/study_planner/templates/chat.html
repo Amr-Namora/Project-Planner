@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Planner Agent</title>
+    <style>
+        /* ── reset & base ── */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f6f8fc;
+            color: #1e293b;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.2s;
+        }
+
+        /* ── scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f2f6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* ── header ── */
+        header {
+            padding: 18px 28px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(203, 213, 225, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        header h1 span {
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #4f46e5;
+            letter-spacing: 0;
+        }
+
+        header .status {
+            font-size: 12px;
+            font-weight: 500;
+            color: #16a34a;
+            background: #dcfce7;
+            padding: 4px 14px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        header .status::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: inline-block;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.4;
+                transform: scale(0.85);
+            }
+        }
+
+        /* ── messages ── */
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #f6f8fc;
+        }
+
+        .message {
+            max-width: 78%;
+            padding: 14px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 15px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            animation: fade-up 0.25s ease-out;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        @keyframes fade-up {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            background: #eef2ff;
+            color: #1e293b;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+            border: 1px solid #e0e7ff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.06);
+        }
+
+        .message.agent {
+            background: #ffffff;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+            border: 1px solid #e9edf3;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .message.agent strong,
+        .message.user strong {
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .message.thinking {
+            background: #f1f5f9;
+            color: #94a3b8;
+            align-self: flex-start;
+            border: 1px dashed #d1d9e6;
+            font-style: italic;
+            font-size: 14px;
+            border-radius: 20px;
+            box-shadow: none;
+            animation: thinking-pulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes thinking-pulse {
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ── input area ── */
+        #input-area {
+            padding: 16px 28px 24px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(203, 213, 225, 0.35);
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        #input {
+            flex: 1;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px 18px;
+            color: #0f172a;
+            font-size: 15px;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.5;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        #input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        #input:focus {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08), 0 1px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        #send {
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            padding: 0 28px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            height: 50px;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+            letter-spacing: 0.2px;
+            box-shadow: 0 2px 12px rgba(79, 70, 229, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        #send:hover {
+            background: #4338ca;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.25);
+            transform: translateY(-1px);
+        }
+
+        #send:active {
+            transform: scale(0.97);
+        }
+
+        #send:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        #send svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ── responsive ── */
+        @media (max-width: 640px) {
+            header {
+                padding: 14px 18px;
+                flex-wrap: wrap;
+            }
+            header h1 {
+                font-size: 17px;
+            }
+            #messages {
+                padding: 16px 16px 12px;
+            }
+            .message {
+                max-width: 92%;
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+            #input-area {
+                padding: 12px 16px 18px;
+                gap: 10px;
+            }
+            #input {
+                font-size: 14px;
+                padding: 10px 14px;
+                min-height: 44px;
+            }
+            #send {
+                padding: 0 18px;
+                font-size: 14px;
+                height: 44px;
+                border-radius: 14px;
+            }
+            header .status {
+                font-size: 11px;
+                padding: 3px 12px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            header h1 span {
+                display: none;
+            }
+            #send {
+                padding: 0 14px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>
+            📚 Study Planner
+            <span>Agent</span>
+        </h1>
+        <span class="status">Online</span>
+    </header>
+
+    <div id="messages">
+        <div class="message agent">
+            Hello! I'm your Study Planner Agent. 👋<br><br>
+            You can ask me things like:<br>
+            • "show me my subjects"<br>
+            • "what's my next task?"<br>
+            • "I'm done"<br>
+            • "add subject: Math, exam 2026-09-01, high priority"<br><br>
+            What would you like to do?
+        </div>
+    </div>
+
+    <div id="input-area">
+        <textarea id="input" placeholder="Type a message…" rows="1"></textarea>
+        <button id="send">
+            <svg viewBox="0 0 24 24">
+                <path d="M22 2L11 13" />
+                <path d="M22 2L15 22l-4-9-9-4z" />
+            </svg>
+            Send
+        </button>
+    </div>
+
+    <script>
+        const messagesEl = document.getElementById('messages');
+        const inputEl = document.getElementById('input');
+        const sendBtn = document.getElementById('send');
+
+        let history = [];
+
+        function addMessage(text, role) {
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.textContent = text;
+            messagesEl.appendChild(div);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+            return div;
+        }
+
+        async function send() {
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            inputEl.value = '';
+            inputEl.style.height = 'auto';
+            sendBtn.disabled = true;
+
+            addMessage(message, 'user');
+            const thinking = addMessage('Thinking…', 'thinking');
+
+            try {
+                const res = await fetch('/chat/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, history }),
+                });
+                const data = await res.json();
+
+                thinking.remove();
+
+                const reply = data.reply || data.error || 'Something went wrong.';
+                addMessage(reply, 'agent');
+
+                history.push({ role: 'user', content: message });
+                history.push({ role: 'assistant', content: reply });
+
+                if (history.length > 20) history = history.slice(-20);
+
+            } catch (err) {
+                thinking.remove();
+                addMessage('Connection error. Is the server running?', 'agent');
+            }
+
+            sendBtn.disabled = false;
+            inputEl.focus();
+        }
+
+        sendBtn.addEventListener('click', send);
+
+        inputEl.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                send();
+            }
+        });
+
+        inputEl.addEventListener('input', () => {
+            inputEl.style.height = 'auto';
+            inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + 'px';
+        });
+
+        // Auto-focus on load
+        inputEl.focus();
+    </script>
+
+</body>
+</html>

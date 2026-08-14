@@ -1,0 +1,136 @@
+{
+  "mcpServers": {
+    "django-reve": {
+      "type": "http",
+            "url": "http://127.0.0.1:8000/mcp"
+
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__django-reve__GetNextTaskView_ListTool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/pre_loop.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__add_tasks",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__add_note",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__get_subjects",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__get_pending_tasks",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__delete_tasks",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__reorganize_tasks",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__retrieve_subject_material",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__get_subject_notes",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__MarkTaskDoneView_CreateTool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__django-reve__GetMemoryView_ListTool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/check_auth.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__django-reve__MarkTaskDoneView_CreateTool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/post_task_done.py"
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/amr/Desktop/study_planner/hooks/log_hook.py"
+          }
+        ]
+      }
+    ]
+  }
+}
